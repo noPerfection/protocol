@@ -211,7 +211,7 @@ func (test *TestPublisherSuite) Test_10_Start() {
 	test.receiveNumbers(0, 10)
 	test.requireMessageAmount(0)
 
-	closeReply := test.req(message.Request{Command: HandlerClose, Parameters: datatype.New()})
+	closeReply := test.req(message.Request{Command: HandlerStop, Parameters: datatype.New()})
 	s.Require().True(closeReply.IsOK())
 
 	test.sendNumberedBroadcasts(10, 10)
@@ -225,7 +225,7 @@ func (test *TestPublisherSuite) Test_10_Start() {
 	test.receiveNumbers(10, 10)
 	test.requireMessageAmount(0)
 
-	closeReply = test.req(message.Request{Command: HandlerClose, Parameters: datatype.New()})
+	closeReply = test.req(message.Request{Command: HandlerStop, Parameters: datatype.New()})
 	s.Require().True(closeReply.IsOK())
 }
 

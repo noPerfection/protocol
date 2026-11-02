@@ -184,7 +184,7 @@ control, err := sync_replier.NewControl(id, port)
 status, err := control.HandlerStatus()
 config, err := control.HandlerConfig()
 status, err = control.StartHandler()
-err = control.HandlerClose()
+err = control.HandlerStop()
 ```
 
 The control endpoint uses the handler control address, not the handler's message endpoint. Derive it with `control.NewInternalControlEndpoint(message.NewEndpoint(handlerId, handlerPort))` and pass the returned `Id` to `NewControl` with port `0` for inproc (for example `localhost0_control` for `localhost` on port `0`). Check the control type in each `client/<handler_name>` package to see the exact interface. `pair.Control` and `publisher.Control` also expose `Broadcast(message.Reply)`.

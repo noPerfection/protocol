@@ -56,7 +56,7 @@ func (test *TestPairSuite) SetupTest() {
 func (test *TestPairSuite) TearDownTest() {
 	if test.managerClient != nil {
 		if test.pair != nil && test.pair.PublisherControl.Status() == SocketReady {
-			reply := test.req(message.Request{Command: HandlerClose, Parameters: datatype.New()})
+			reply := test.req(message.Request{Command: HandlerStop, Parameters: datatype.New()})
 			test.Require().True(reply.IsOK())
 		}
 		test.Require().NoError(test.managerClient.Close())
@@ -254,7 +254,7 @@ func (test *TestPairSuite) Test_11_ControlLifecycle() {
 	s.Require().NoError(err)
 	s.Require().Equal(SocketReady, test.handlerStatus())
 
-	closeReply := test.req(message.Request{Command: HandlerClose, Parameters: datatype.New()})
+	closeReply := test.req(message.Request{Command: HandlerStop, Parameters: datatype.New()})
 	s.Require().True(closeReply.IsOK())
 	time.Sleep(time.Millisecond * 150)
 	s.Require().Equal(SocketNil, test.handlerStatus())

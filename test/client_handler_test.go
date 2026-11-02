@@ -245,11 +245,11 @@ func setHandlerMushroomURL(svc mushroomURLSetter, id string) {
 }
 
 type handlerControl interface {
-	HandlerClose() error
+	HandlerStop() error
 }
 
 func closeControl(t *testing.T, control handlerControl) {
 	t.Helper()
-	require.NoError(t, control.HandlerClose())
+	require.NoError(t, control.HandlerStop())
 	time.Sleep(100 * time.Millisecond)
 }

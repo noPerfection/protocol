@@ -84,7 +84,7 @@ func TestAutocontextOutboundLifecycle(t *testing.T) {
 	assertUpperCaseOK(t, reply, err, "DAVE")
 
 	req := require.New(t)
-	req.NoError(h.nameUtilsControl.HandlerClose())
+	req.NoError(h.nameUtilsControl.HandlerStop())
 	waitForStatus(t, h.nameUtilsControl, handler.SocketNil)
 
 	reply, err = h.routeUpperCase(t, helloCmd, "erin")

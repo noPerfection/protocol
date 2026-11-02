@@ -136,7 +136,7 @@ func stopSampleSyncReplier(t *testing.T, handler *SyncReplier, control *protocol
 	t.Helper()
 
 	if control != nil {
-		_ = control.HandlerClose()
+		_ = control.HandlerStop()
 		_ = control.Close()
 	}
 

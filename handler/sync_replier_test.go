@@ -194,7 +194,7 @@ func (test *TestSyncReplierSuite) Test_10_StartHandlesOneRequestAtATime() {
 
 	s.Require().GreaterOrEqual(time.Since(startedAt), time.Millisecond*280)
 
-	req := message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	req := message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	reply := test.req(test.managerClient, req)
 	s.Require().True(reply.IsOK())
 
@@ -213,7 +213,7 @@ func (test *TestSyncReplierSuite) Test_11_ControlLifecycle() {
 	s.Require().NoError(err)
 	s.Require().True(reply.IsOK())
 
-	controlReq := message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	controlReq := message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	controlReply := test.req(test.managerClient, controlReq)
 	s.Require().True(controlReply.IsOK())
 	time.Sleep(time.Millisecond * 150)
@@ -241,7 +241,7 @@ func (test *TestSyncReplierSuite) Test_11_ControlLifecycle() {
 	s.Require().NoError(err)
 	s.Require().True(reply.IsOK())
 
-	controlReq = message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	controlReq = message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	controlReply = test.req(test.managerClient, controlReq)
 	s.Require().True(controlReply.IsOK())
 
@@ -289,7 +289,7 @@ func (test *TestSyncReplierSuite) Test_13_WhitelistHMAC() {
 	s.Require().NotEmpty(replyHmac)
 	s.Require().True(message.VerifyHMAC(signedReply.String(), secret, replyHmac))
 
-	controlReq := message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	controlReq := message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	controlReply := test.req(test.managerClient, controlReq)
 	s.Require().True(controlReply.IsOK())
 }
@@ -340,7 +340,7 @@ func (test *TestSyncReplierSuite) Test_14_RequireWhitelist() {
 	s.Require().NotEmpty(replyHmac)
 	s.Require().True(message.VerifyHMAC(signedReply.String(), secret, replyHmac))
 
-	controlReq := message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	controlReq := message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	controlReply := test.req(test.managerClient, controlReq)
 	s.Require().True(controlReply.IsOK())
 }
@@ -378,7 +378,7 @@ func (test *TestSyncReplierSuite) Test_16_RequireWhitelistRejectsUnlistedRoute()
 	s.Require().False(openReply.IsOK())
 	s.Require().Equal(message.ErrAccessDenied.Error()+", whitelist required", openReply.ErrorMessage())
 
-	controlReq := message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	controlReq := message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	controlReply := test.req(test.managerClient, controlReq)
 	s.Require().True(controlReply.IsOK())
 }
@@ -404,7 +404,7 @@ func (test *TestSyncReplierSuite) Test_12_StartWithoutLogger() {
 	managerConfig := NewInternalControlEndpoint(handlerConfig)
 	s.Require().NoError(managerClient.Connect(managerConfig.ClientUrl()))
 
-	controlReq := message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	controlReq := message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	controlReply := test.req(managerClient, controlReq)
 	s.Require().True(controlReply.IsOK())
 }

@@ -178,7 +178,7 @@ func (test *TestWorkerSuite) Test_10_StartHandlesSubmittedMessages() {
 	s.Require().Equal(cmd1Id, test.cmd1Result)
 
 	// Close the handler
-	req.Command = HandlerClose
+	req.Command = HandlerStop
 	reply = test.req(test.managerClient, req)
 	s.Require().True(reply.IsOK())
 
@@ -205,7 +205,7 @@ func (test *TestWorkerSuite) Test_11_ControlLifecycle() {
 	time.Sleep(time.Millisecond * 100)
 	s.Require().Equal(cmd1Id, test.cmd1Result)
 
-	controlReq := message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	controlReq := message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	controlReply := test.req(test.managerClient, controlReq)
 	s.Require().True(controlReply.IsOK())
 	time.Sleep(time.Millisecond * 150)
@@ -231,7 +231,7 @@ func (test *TestWorkerSuite) Test_11_ControlLifecycle() {
 	time.Sleep(time.Millisecond * 100)
 	s.Require().Equal(cmd2Id, test.cmd2Result)
 
-	controlReq = message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	controlReq = message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	controlReply = test.req(test.managerClient, controlReq)
 	s.Require().True(controlReply.IsOK())
 

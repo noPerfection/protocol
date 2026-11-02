@@ -171,7 +171,7 @@ func (test *TestReplierSuite) Test_10_StartHandlesRequests() {
 	s.Require().Equal("command_1", id)
 
 	// Close the handler
-	req.Command = HandlerClose
+	req.Command = HandlerStop
 	reply = test.req(test.managerClient, req)
 	s.Require().True(reply.IsOK())
 
@@ -190,7 +190,7 @@ func (test *TestReplierSuite) Test_11_ControlLifecycle() {
 	s.Require().NoError(err)
 	s.Require().True(reply.IsOK())
 
-	controlReq := message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	controlReq := message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	controlReply := test.req(test.managerClient, controlReq)
 	s.Require().True(controlReply.IsOK())
 	time.Sleep(time.Millisecond * 150) // run loop processes close asynchronously
@@ -218,7 +218,7 @@ func (test *TestReplierSuite) Test_11_ControlLifecycle() {
 	s.Require().NoError(err)
 	s.Require().True(reply.IsOK())
 
-	controlReq = message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	controlReq = message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	controlReply = test.req(test.managerClient, controlReq)
 	s.Require().True(controlReply.IsOK())
 
@@ -264,7 +264,7 @@ func (test *TestReplierSuite) Test_12_HandlesMultipleRouterClients() {
 		s.Require().Equal(result.command, id)
 	}
 
-	controlReq := message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	controlReq := message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	controlReply := test.req(test.managerClient, controlReq)
 	s.Require().True(controlReply.IsOK())
 
@@ -300,7 +300,7 @@ func (test *TestReplierSuite) Test_RequireWhitelistRejectsUnlistedRouteOverRoute
 	s.Require().False(probeReply.IsOK())
 	s.Require().Contains(probeReply.ErrorMessage(), "handler.GetHandleFunc")
 
-	controlReq := message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	controlReq := message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	controlReply := test.req(test.managerClient, controlReq)
 	s.Require().True(controlReply.IsOK())
 }

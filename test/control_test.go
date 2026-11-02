@@ -13,7 +13,7 @@ import (
 type controlClient interface {
 	HandlerStatus() (string, error)
 	HandlerConfig() (client.HandlerConfig, error)
-	HandlerClose() error
+	HandlerStop() error
 	StartHandler() (string, error)
 	Close() error
 }
@@ -94,7 +94,7 @@ func assertControlLifecycle(t *testing.T, control controlClient, endpoint messag
 	req.Equal(endpoint.Id, handlerConfig.Id)
 	req.Equal(endpoint.Port, handlerConfig.Port)
 
-	req.NoError(control.HandlerClose())
+	req.NoError(control.HandlerStop())
 	waitForStatus(t, control, handler.SocketNil)
 
 	status, err = control.StartHandler()
@@ -102,7 +102,7 @@ func assertControlLifecycle(t *testing.T, control controlClient, endpoint messag
 	req.Equal(handler.SocketReady, status)
 	waitForStatus(t, control, handler.SocketReady)
 
-	req.NoError(control.HandlerClose())
+	req.NoError(control.HandlerStop())
 	waitForStatus(t, control, handler.SocketNil)
 }
 

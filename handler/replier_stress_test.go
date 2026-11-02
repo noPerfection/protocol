@@ -353,7 +353,7 @@ func closeReplierStress(managerClient *zmq.Socket) {
 		return
 	}
 
-	controlReq := message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	controlReq := message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	packger := &message.MessagePacker{}
 	envelope, err := packger.SerializeRequest(&controlReq)
 	if err == nil {

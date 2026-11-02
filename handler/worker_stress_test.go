@@ -107,7 +107,7 @@ func TestWorkerStressTest(t *testing.T) {
 	require.Len(t, seen, clientAmount)
 	require.Less(t, time.Since(startedAt), 3*time.Second)
 
-	controlReq := message.Request{Command: HandlerClose, Parameters: datatype.New()}
+	controlReq := message.Request{Command: HandlerStop, Parameters: datatype.New()}
 	packger := &message.MessagePacker{}
 	envelope, err := packger.SerializeRequest(&controlReq)
 	require.NoError(t, err)

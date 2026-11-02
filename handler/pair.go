@@ -100,7 +100,7 @@ func (pair *Pair) Start() error {
 func (pair *Pair) setControlRoutes() {
 	pair.PublisherControl.Route(HandlerConfig, pair.onControlConfig)
 	pair.PublisherControl.Route(HandlerStart, pair.onControlStart)
-	pair.PublisherControl.Route(HandlerClose, pair.onControlClose)
+	pair.PublisherControl.Route(HandlerStop, pair.onControlStop)
 	pair.PublisherControl.Route(Broadcast, pair.onBroadcast)
 	pair.PublisherControl.Route(MessageAmount, pair.onMessageAmount)
 	pair.PublisherControl.Route(HandlerCommands, func(req message.RequestInterface) message.ReplyInterface {
@@ -164,7 +164,7 @@ func (pair *Pair) onControlRequireSecure(req message.RequestInterface) message.R
 	return req.Ok(datatype.New().Set("public-key", pubKey))
 }
 
-func (pair *Pair) onControlClose(req message.RequestInterface) message.ReplyInterface {
+func (pair *Pair) onControlStop(req message.RequestInterface) message.ReplyInterface {
 	pair.stopPair()
 	_ = pair.PublisherControl.npacRemoveHandler()
 	return req.Ok(datatype.New())

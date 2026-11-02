@@ -111,11 +111,11 @@ myHandler.SetEndpoint(myEndpoint) -> myHandler.SetLogger(...) -> myHandler.Route
 
 ## Controllers
 
-Each handler exposes its controller through the exported `Control` field. The controller is itself a handler and exposes routes such as `status`, `config`, `start`, and `close`.
+Each handler exposes its controller through the exported `Control` field. The controller is itself a handler and exposes routes such as `status`, `config`, `start`, and `stop`.
 
 All controls use the special category `control` (`control.ControlCategory`). This lets the [noPerfection/service](https://github.com/noPerfection/service) module find another service's control handler and manage its handlers through it. In normal handler code, you do not have to use the control handler directly.
 
-`SetEndpoint` also configures the handler `Control` socket through `control.NewInternalControlEndpoint`. Common manager routes are `status`, `config`, `start`, and `close`.
+`SetEndpoint` also configures the handler `Control` socket through `control.NewInternalControlEndpoint`. Common manager routes are `status`, `config`, `start`, and `stop`.
 
 ## Endpoints
 
@@ -208,7 +208,7 @@ Together, `Whitelist` (which commands may be called), `Secure` (encrypt messages
 ## Limitations
 
 - Handler routes should return a valid reply. Panics or nil replies are not recovered by the handler layer.
-- `Pair` is sensitive under stress. Heavy client pressure can leave the PAIR handler busy enough that control `close` may time out while waiting for the pair loop to stop.
+- `Pair` is sensitive under stress. Heavy client pressure can leave the PAIR handler busy enough that control `stop` may time out while waiting for the pair loop to stop.
 - `Publisher` queues broadcasts while stopped and flushes them after restart. This is useful, but the queue is bounded, so excess broadcasts can be dropped or rejected depending on the path.
 - `Publisher` broadcasting works with the TCP, IPC and inproc protocols only. UDP will be in the future.
 - `Replier` and `Pair` work for normal request/reply traffic, but client-side receive stress currently exposes dropped/closed receive channels under heavy pressure. See the root `test` module stress tests.

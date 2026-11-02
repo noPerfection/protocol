@@ -141,7 +141,7 @@ func testSendAfterHandlerStoppedDoesNotDeliver(t *testing.T) {
 	pairClient.Attempt(1)
 	replies := pairClient.Receive()
 
-	req.NoError(control.HandlerClose())
+	req.NoError(control.HandlerStop())
 	waitForStatus(t, control, handler.SocketNil)
 
 	_ = pairClient.Send(newRequest("echo", "value"))

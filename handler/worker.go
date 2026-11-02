@@ -103,7 +103,7 @@ func (c *Worker) Start() error {
 func (c *Worker) setControlRoutes() {
 	c.Control.Route(HandlerConfig, c.onControlConfig)
 	c.Control.Route(HandlerStart, c.onControlStart)
-	c.Control.Route(HandlerClose, c.onControlClose)
+	c.Control.Route(HandlerStop, c.onControlStop)
 	c.Control.Route(HandlerCommands, func(req message.RequestInterface) message.ReplyInterface {
 		return req.Ok(datatype.New().Set("commands", c.Commands()))
 	})
@@ -172,7 +172,7 @@ func (c *Worker) onControlRequireSecure(req message.RequestInterface) message.Re
 	return req.Ok(datatype.New().Set("public-key", pubKey))
 }
 
-func (c *Worker) onControlClose(req message.RequestInterface) message.ReplyInterface {
+func (c *Worker) onControlStop(req message.RequestInterface) message.ReplyInterface {
 	if c.Control.Running() {
 		c.Control.SetSocketNil()
 		if wake := c.wake; wake != nil {

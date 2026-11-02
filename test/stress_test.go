@@ -385,8 +385,8 @@ func assertReceivedSeqSet(t *testing.T, received <-chan uint64, expected map[uin
 
 func closeControlBestEffort(t *testing.T, control handlerControl) {
 	t.Helper()
-	if err := control.HandlerClose(); err != nil {
-		t.Logf("stress cleanup HandlerClose failed: %v", err)
+	if err := control.HandlerStop(); err != nil {
+		t.Logf("stress cleanup HandlerStop failed: %v", err)
 	}
 	time.Sleep(100 * time.Millisecond)
 }

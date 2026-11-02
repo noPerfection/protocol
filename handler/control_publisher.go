@@ -110,7 +110,7 @@ func (m *PublisherControl) Start() error {
 				continue
 			}
 
-			useNpacContext := cmd != HandlerClose && cmd != HandlerConfig && cmd != HandlerStart && cmd != HandlerStatus && cmd != HandlerCommands && cmd != HandlerRequireWhitelist && cmd != HandlerRequireSecure && cmd != HandlerSecureOutbound && cmd != HandlerRequestAsContext && cmd != HandlerRegisterOutbounds
+			useNpacContext := cmd != HandlerStop && cmd != HandlerConfig && cmd != HandlerStart && cmd != HandlerStatus && cmd != HandlerCommands && cmd != HandlerRequireWhitelist && cmd != HandlerRequireSecure && cmd != HandlerSecureOutbound && cmd != HandlerRequestAsContext && cmd != HandlerRegisterOutbounds
 
 			handleFunc, err := m.GetHandleFunc(cmd)
 			if err != nil {

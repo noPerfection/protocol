@@ -25,7 +25,7 @@ const (
 	HandlerRequestAsContext = "request-as-context" // Requests an outbound
 	HandlerStatus           = "status"             // Returns the handler status
 	HandlerStart            = "start"              // Starts the handler
-	HandlerClose            = "close"              // Closes the handler
+	HandlerStop             = "stop"               // Stops the handler
 	HandlerConfig           = "config"             // Returns the handler configuration
 	HandlerCommands         = "commands"           // Returns the handler route commands
 	HandlerRequireWhitelist = "require-whitelist"  // Marks a route as requiring whitelist; optional secret param whitelists it

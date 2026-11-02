@@ -99,7 +99,7 @@ func (c *SyncReplier) Start() error {
 func (c *SyncReplier) setControlRoutes() {
 	c.Control.Route(HandlerConfig, c.onControlConfig)
 	c.Control.Route(HandlerStart, c.onControlStart)
-	c.Control.Route(HandlerClose, c.onControlClose)
+	c.Control.Route(HandlerStop, c.onControlStop)
 	c.Control.Route(HandlerCommands, func(req message.RequestInterface) message.ReplyInterface {
 		return req.Ok(datatype.New().Set("commands", c.Commands()))
 	})
@@ -164,7 +164,7 @@ func (c *SyncReplier) onControlRequireSecure(req message.RequestInterface) messa
 	return req.Ok(datatype.New().Set("public-key", pubKey))
 }
 
-func (c *SyncReplier) onControlClose(req message.RequestInterface) message.ReplyInterface {
+func (c *SyncReplier) onControlStop(req message.RequestInterface) message.ReplyInterface {
 	if c.Control.Running() {
 		c.stopWork()
 	}

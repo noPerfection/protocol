@@ -100,8 +100,8 @@ func (c *Control) Commands() ([]string, error) {
 	return commands, nil
 }
 
-func (c *Control) HandlerClose() error {
-	_, err := c.requestCommand("close")
+func (c *Control) HandlerStop() error {
+	_, err := c.requestCommand("stop")
 	return err
 }
 
