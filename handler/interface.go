@@ -99,4 +99,6 @@ type Interface interface {
 	Type() HandlerType
 
 	Start() error
+	// Close tears down the running sockets, including the control listener, and leaves registered routes in place.
+	Close() error
 }
