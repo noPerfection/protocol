@@ -125,7 +125,7 @@ func (c *Autocontext) npacRegisterHandler(controlEndpoint message.Endpoint) erro
 			c.started = true
 			return nil
 		}
-		return fmt.Errorf("npac.RegisterHandler: reply: %w", reply.ErrorMessage())
+		return fmt.Errorf("npac.RegisterHandler: reply: %s", reply.ErrorMessage())
 	}
 	c.started = true
 	return nil
@@ -146,7 +146,7 @@ func (c *Autocontext) npacPushHandleContext(cmd string, handleFunc any) error {
 		return err
 	}
 	if !reply.IsOK() {
-		return fmt.Errorf("npac.PushHandlerContext: reply: %w", reply.ErrorMessage())
+		return fmt.Errorf("npac.PushHandlerContext: reply: %s", reply.ErrorMessage())
 	}
 	return nil
 }
@@ -178,7 +178,7 @@ func (c *Autocontext) NpacSecureEdgeCase(outbound, cmd string) error {
 		if strings.Contains(reply.ErrorMessage(), "already whitelisted") {
 			return ErrAlreadyWhitelisted
 		}
-		return fmt.Errorf("npac.SecureEdgeCase: reply: %w", reply.ErrorMessage())
+		return fmt.Errorf("npac.SecureEdgeCase: reply: %s", reply.ErrorMessage())
 	}
 	return nil
 }
@@ -196,7 +196,7 @@ func (c *Autocontext) npacRemoveHandler() error {
 		return err
 	}
 	if !reply.IsOK() {
-		return fmt.Errorf("npac.RemoveHandler: reply: %w", reply.ErrorMessage())
+		return fmt.Errorf("npac.RemoveHandler: reply: %s", reply.ErrorMessage())
 	}
 	return nil
 }
@@ -228,7 +228,7 @@ func (c *Autocontext) npacPopHandleContext(cmd string, handleFunc any) error {
 		return err
 	}
 	if !reply.IsOK() {
-		return fmt.Errorf("npac.PopHandlerContext: reply: %w", reply.ErrorMessage())
+		return fmt.Errorf("npac.PopHandlerContext: reply: %s", reply.ErrorMessage())
 	}
 	return nil
 }
