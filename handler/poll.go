@@ -2,6 +2,7 @@ package handler
 
 import (
 	"fmt"
+	"strings"
 	"sync/atomic"
 	"syscall"
 
@@ -40,7 +41,13 @@ func takeAndCloseBoundSocket(socket **zmq.Socket, bindURL string) {
 	s := *socket
 	*socket = nil
 	if bindURL != "" {
-		_ = s.Unbind(bindURL)
+		if strings.HasPrefix(bindURL, "tcp://*") {
+			bindURL = strings.Replace(bindURL, "*", "0.0.0.0", 1)
+		}
+
+		if err := s.Unbind(bindURL); err != nil {
+			panic(fmt.Sprintf("Unbind('%s'): %v\n", bindURL, err))
+		}
 	}
 	interruptSocket(s)
 }

@@ -63,6 +63,7 @@ func testRequireSecureAfterStartViaControl(t *testing.T) {
 	plainClient := newSampleSyncReplierClient(t, endpoint, "", "")
 	requireSampleRouteOK(t, plainClient)
 
+	fmt.Printf("testing after a start\n")
 	returnedPublic, err := control.RequireSecure()
 	require.NoError(t, err)
 	require.NotEmpty(t, returnedPublic)
