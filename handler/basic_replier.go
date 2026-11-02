@@ -63,6 +63,21 @@ func (c *BasicReplier) Type() HandlerType {
 	return ReplierType
 }
 
+// Close tears down the running sockets, including the control listener, and leaves registered routes in place.
+func (c *BasicReplier) Close() error {
+	if c.Control != nil && c.Control.Running() {
+		c.Control.SetSocketNil()
+		if wake := c.wake; wake != nil {
+			wake.signal()
+		}
+		c.workW.Wait()
+	}
+	if c.Control != nil {
+		return c.Control.Close()
+	}
+	return nil
+}
+
 // Start the handler directly, not by goroutine
 func (c *BasicReplier) Start() error {
 	if c.Endpoint() == (message.Endpoint{}) {
@@ -345,7 +360,7 @@ func (c *BasicReplier) sendReply(socket *zmq.Socket, reply message.ReplyInterfac
 }
 
 func (c *BasicReplier) cleanup() {
-	takeAndCloseSocket(&c.socket)
+	takeAndCloseBoundSocket(&c.socket, c.Endpoint().HandlerUrl())
 	c.wake = nil
 	c.Control.SetSocketNil()
 }

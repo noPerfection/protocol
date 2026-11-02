@@ -68,6 +68,16 @@ func (pair *Pair) Type() HandlerType {
 	return PairType
 }
 
+// Close tears down the running sockets, including the control listener, and leaves registered routes in place.
+func (pair *Pair) Close() error {
+	pair.stopPair()
+	if pair.PublisherControl == nil {
+		return nil
+	}
+	_ = pair.PublisherControl.npacRemoveHandler()
+	return pair.PublisherControl.Close()
+}
+
 // Start the pair directly, not by goroutine.
 func (pair *Pair) Start() error {
 	if pair.Endpoint() == (message.Endpoint{}) {
@@ -268,7 +278,7 @@ func (pair *Pair) startPair() error {
 		if err := poller.RemoveBySocket(socket); err != nil {
 			pair.LogError("poller.RemoveBySocket", "error", err)
 		}
-		takeAndCloseSocket(&pair.socket)
+		takeAndCloseBoundSocket(&pair.socket, pair.Endpoint().HandlerUrl())
 		pair.wake = nil
 		pair.PublisherControl.SetSocketNil()
 	}(ready)

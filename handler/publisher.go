@@ -71,6 +71,16 @@ func (c *Publisher) Type() HandlerType {
 	return PublisherType
 }
 
+// Close tears down the running sockets, including the control listener.
+func (c *Publisher) Close() error {
+	c.stopBroadcaster()
+	if c.PublisherControl == nil {
+		return nil
+	}
+	_ = c.PublisherControl.npacRemoveHandler()
+	return c.PublisherControl.Close()
+}
+
 // Route adds a route along with its handler to this handler.
 func (c *Publisher) Route(_ string, _ HandleFunc) error {
 	return fmt.Errorf("publisher doesn't support routing")
@@ -253,10 +263,7 @@ func (c *Publisher) startBroadcaster() error {
 			}
 		}
 
-		if err := socket.Close(); err != nil {
-			c.LogError("socket.Close", "error", err)
-		}
-		c.socket = nil
+		takeAndCloseBoundSocket(&c.socket, pubUrl)
 		c.PublisherControl.SetSocketNil()
 	}(ready)
 

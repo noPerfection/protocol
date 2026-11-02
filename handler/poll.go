@@ -45,9 +45,7 @@ func takeAndCloseBoundSocket(socket **zmq.Socket, bindURL string) {
 			bindURL = strings.Replace(bindURL, "*", "0.0.0.0", 1)
 		}
 
-		if err := s.Unbind(bindURL); err != nil {
-			panic(fmt.Sprintf("Unbind('%s'): %v\n", bindURL, err))
-		}
+		_ = s.Unbind(bindURL)
 	}
 	interruptSocket(s)
 }

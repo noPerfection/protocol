@@ -74,6 +74,16 @@ func (c *Replier) Type() HandlerType {
 	return ReplierType
 }
 
+// Close tears down the running sockets, including the control listener, and leaves registered routes in place.
+func (c *Replier) Close() error {
+	c.stopWork()
+	_ = c.npacRemoveHandler()
+	if c.Control != nil {
+		return c.Control.Close()
+	}
+	return nil
+}
+
 // Start the handler directly, not by goroutine
 func (c *Replier) Start() error {
 	if c.Endpoint() == (message.Endpoint{}) {

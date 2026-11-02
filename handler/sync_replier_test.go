@@ -7,8 +7,10 @@ import (
 
 	"github.com/noPerfection/datatype"
 	"github.com/noPerfection/log"
+	protocolClient "github.com/noPerfection/protocol/client"
 	"github.com/noPerfection/protocol/message"
 	zmq "github.com/pebbe/zmq4"
+	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 )
 
@@ -411,4 +413,45 @@ func (test *TestSyncReplierSuite) Test_12_StartWithoutLogger() {
 
 func TestSyncReplier(t *testing.T) {
 	suite.Run(t, new(TestSyncReplierSuite))
+}
+
+func TestSyncReplierClose(t *testing.T) {
+	endpoint := tcpTestEndpoint(t)
+	testID := strings.ReplaceAll(t.Name(), "/", "_")
+
+	handler := NewSyncReplier()
+	handler.SetEndpoint(endpoint)
+	handler.SetMushroomURL(testMushroomURL(testID))
+	require.NoError(t, handler.Route(sampleRoute, func(req message.RequestInterface) message.ReplyInterface {
+		return req.Ok(datatype.New().Set("route", sampleRoute))
+	}))
+	t.Cleanup(func() { _ = handler.Close() })
+
+	require.NoError(t, handler.Start())
+
+	client := newSampleSyncReplierClient(t, endpoint, "", "")
+	requireSampleRouteOK(t, client)
+
+	require.NoError(t, handler.Close())
+	require.True(t, handler.IsRouteExist(sampleRoute))
+
+	client.Timeout(500 * time.Millisecond)
+	client.Attempt(1)
+	_, err := client.Request(sampleRequest())
+	require.ErrorIs(t, err, message.ErrReqTimeout)
+
+	controlEndpoint := NewInternalControlEndpoint(endpoint)
+	control, err := protocolClient.NewControl(controlEndpoint.Id, controlEndpoint.Port)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = control.Close() })
+	control.Timeout(500 * time.Millisecond)
+	control.Attempt(1)
+	require.NoError(t, handler.Close())
+	_, err = control.HandlerStatus()
+	require.ErrorIs(t, err, message.ErrReqTimeout)
+
+	require.NoError(t, handler.Start())
+
+	restarted := newSampleSyncReplierClient(t, endpoint, "", "")
+	requireSampleRouteOK(t, restarted)
 }

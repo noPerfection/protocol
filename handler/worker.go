@@ -67,6 +67,22 @@ func (c *Worker) Type() HandlerType {
 	return WorkerType
 }
 
+// Close tears down the running sockets, including the control listener, and leaves registered routes in place.
+func (c *Worker) Close() error {
+	if c.Control != nil && c.Control.Running() {
+		c.Control.SetSocketNil()
+		if wake := c.wake; wake != nil {
+			wake.signal()
+		}
+		c.workW.Wait()
+	}
+	_ = c.npacRemoveHandler()
+	if c.Control != nil {
+		return c.Control.Close()
+	}
+	return nil
+}
+
 // Start the handler directly, not by goroutine.
 func (c *Worker) Start() error {
 	if c.Endpoint() == (message.Endpoint{}) {
@@ -89,15 +105,7 @@ func (c *Worker) Start() error {
 		}
 	}
 
-	if err := c.bindExternal(); err != nil {
-		c.cleanup()
-		return err
-	}
-
-	c.workW.Add(1)
-	go c.run()
-
-	return nil
+	return c.restartWork()
 }
 
 func (c *Worker) setControlRoutes() {
@@ -199,12 +207,20 @@ func (c *Worker) onControlStart(req message.RequestInterface) message.ReplyInter
 }
 
 func (c *Worker) restartWork() error {
-	if err := c.bindExternal(); err != nil {
-		return err
-	}
 	c.workW.Add(1)
-	go c.run()
-	return nil
+	ready := make(chan error, 1)
+	go func() {
+		defer c.workW.Done()
+
+		if err := c.bindExternal(); err != nil {
+			c.cleanup()
+			ready <- err
+			return
+		}
+		ready <- nil
+		c.serve()
+	}()
+	return <-ready
 }
 
 func (c *Worker) bindExternal() error {
@@ -235,9 +251,7 @@ func (c *Worker) bindExternal() error {
 	return nil
 }
 
-func (c *Worker) run() {
-	defer c.workW.Done()
-
+func (c *Worker) serve() {
 	socket := c.socket
 	if socket == nil {
 		return
@@ -323,7 +337,7 @@ func (c *Worker) handleRequest(socket *zmq.Socket) error {
 }
 
 func (c *Worker) cleanup() {
-	takeAndCloseSocket(&c.socket)
+	takeAndCloseBoundSocket(&c.socket, c.Endpoint().HandlerUrl())
 	c.wake = nil
 	c.Control.SetSocketNil()
 }

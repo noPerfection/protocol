@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"strconv"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/noPerfection/datatype"
@@ -49,6 +51,11 @@ type Control struct {
 	outbounds map[string]map[string]string
 	// endpoint -> outbound handler public key
 	outboundPublicKeys map[string]string
+	// For unbdinding via control.Close()
+	wake      *wakePipe
+	serveW    sync.WaitGroup
+	serving   atomic.Bool
+	unbindErr error
 }
 
 var _ Interface = (*Control)(nil)
@@ -352,8 +359,11 @@ func (m *Control) Start() error {
 	m.Route(HandlerSecureOutbound, m.onSecureOutbound)
 
 	ready := make(chan error)
+	m.serveW.Add(1)
 
 	go func(ready chan error) {
+		defer m.serveW.Done()
+
 		socket, err := zmq.NewSocket(zmq.ROUTER)
 		if err != nil {
 			ready <- fmt.Errorf("zmq.NewSocket: %w", err)
@@ -372,23 +382,48 @@ func (m *Control) Start() error {
 		poller := zmq.NewPoller()
 		poller.Add(socket, zmq.POLLIN)
 
+		wake, err := newWakePipe()
+		if err != nil {
+			_ = socket.Close()
+			m.socket = nil
+			ready <- err
+			return
+		}
+		m.wake = wake
+		defer wake.close()
+		wake.addToPoller(poller)
+
+		m.serving.Store(true)
 		m.SetSocketReady()
 
 		ready <- nil
 
-		for {
-			sockets, err := poller.Poll(blockForever)
+		for m.serving.Load() {
+			polled, err := poller.Poll(blockForever)
 			if err != nil {
 				m.LogError("poller.Poll", "error", err)
 				break
 			}
 
-			if len(sockets) == 0 {
+			dataReady := false
+			for _, item := range polled {
+				if isWakePoll(wake, item) {
+					wake.drain()
+					continue
+				}
+				if item.Socket == socket {
+					dataReady = true
+				}
+			}
+			if !dataReady {
 				continue
 			}
 
-			raw, err := socket.RecvMessage(0)
+			raw, err := socket.RecvMessage(zmq.DONTWAIT)
 			if err != nil {
+				if isZmqWouldBlock(err) {
+					continue
+				}
 				m.LogError("socket.RecvMessage", "error", err)
 				break
 			}
@@ -427,14 +462,38 @@ func (m *Control) Start() error {
 			m.sendControlReply(socket, req, handleFunc(req), cmd, matchedSecret)
 		}
 
+		_ = poller.RemoveBySocket(socket)
+		_ = poller.RemoveBySocket(wake.pull)
+		unbindURL := url
+		if last, err := socket.GetLastEndpoint(); err == nil && last != "" {
+			unbindURL = last
+		}
+		unbindErr := socket.Unbind(unbindURL)
+		_ = socket.SetLinger(0)
 		if err := socket.Close(); err != nil {
 			m.LogError("socket.Close", "error", err)
 		}
 		m.socket = nil
+		m.wake = nil
+		m.serving.Store(false)
 		m.status = SocketNil
+		m.unbindErr = unbindErr
 	}(ready)
 
 	return <-ready
+}
+
+// Close unbinds the control socket and waits until its loop has exited.
+func (m *Control) Close() error {
+	if !m.serving.Load() {
+		return nil
+	}
+	m.serving.Store(false)
+	if wake := m.wake; wake != nil {
+		wake.signal()
+	}
+	m.serveW.Wait()
+	return m.unbindErr
 }
 
 func (m *Control) sendControlReply(socket *zmq.Socket, req message.RequestInterface, reply message.ReplyInterface, cmd, matchedSecret string) {
