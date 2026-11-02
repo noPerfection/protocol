@@ -35,12 +35,11 @@ func testRequireSecureAlreadySecureBeforeStart(t *testing.T) {
 	serverPublic, serverSecret, err := message.GenerateCurveKey()
 	require.NoError(t, err)
 
-	clientPublic, clientSecret, err := message.GenerateCurveKey()
+	_, clientSecret, err := message.GenerateCurveKey()
 	require.NoError(t, err)
 
 	handler, endpoint, control := startSampleSyncReplier(t, func(h *SyncReplier) {
 		h.Secure(serverSecret)
-		h.Allow(clientPublic)
 	})
 	defer stopSampleSyncReplier(t, handler, control)
 
@@ -55,7 +54,7 @@ func testRequireSecureAlreadySecureBeforeStart(t *testing.T) {
 }
 
 func testRequireSecureAfterStartViaControl(t *testing.T) {
-	clientPublic, clientSecret, err := message.GenerateCurveKey()
+	_, clientSecret, err := message.GenerateCurveKey()
 	require.NoError(t, err)
 
 	handler, endpoint, control := startSampleSyncReplier(t, nil)
@@ -75,8 +74,6 @@ func testRequireSecureAfterStartViaControl(t *testing.T) {
 			strings.Contains(err.Error(), message.ErrNoCurveKey.Error()) ||
 			strings.Contains(err.Error(), "ErrNoCurveKey"),
 		"expected ErrNoCurveKey, got: %v", err)
-
-	handler.Allow(clientPublic)
 
 	secureClient := newSampleSyncReplierClient(t, endpoint, returnedPublic, clientSecret)
 	requireSampleRouteOK(t, secureClient)
