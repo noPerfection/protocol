@@ -220,7 +220,7 @@ func (pair *Pair) startPair() error {
 		}
 
 		pairUrl := pair.Endpoint().HandlerUrl()
-		if err := socket.Bind(pairUrl); err != nil {
+		if err := bindRetryAddrInUse(socket, pairUrl); err != nil {
 			_ = socket.Close()
 			ready <- fmt.Errorf("socket.Bind('%s'): %w", pairUrl, err)
 			return

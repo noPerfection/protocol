@@ -238,7 +238,7 @@ func (c *Replier) bindExternal() error {
 	}
 
 	externalUrl := c.Endpoint().HandlerUrl()
-	if err := socket.Bind(externalUrl); err != nil {
+	if err := bindRetryAddrInUse(socket, externalUrl); err != nil {
 		_ = socket.Close()
 		return fmt.Errorf("external.Bind('%s'): %w", externalUrl, err)
 	}

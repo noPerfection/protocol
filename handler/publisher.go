@@ -228,7 +228,7 @@ func (c *Publisher) startBroadcaster() error {
 		}
 
 		pubUrl := c.Endpoint().HandlerUrl()
-		if err := socket.Bind(pubUrl); err != nil {
+		if err := bindRetryAddrInUse(socket, pubUrl); err != nil {
 			_ = socket.Close()
 			ready <- fmt.Errorf("socket.Bind('%s'): %v", pubUrl, err)
 			return

@@ -44,7 +44,6 @@ func takeAndCloseBoundSocket(socket **zmq.Socket, bindURL string) {
 		if strings.HasPrefix(bindURL, "tcp://*") {
 			bindURL = strings.Replace(bindURL, "*", "0.0.0.0", 1)
 		}
-
 		_ = s.Unbind(bindURL)
 	}
 	interruptSocket(s)

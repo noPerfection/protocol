@@ -14,10 +14,11 @@ type SyncReplier struct {
 	*Handler
 	*Autocontext
 	*Security
-	socket  *zmq.Socket
-	wake    *wakePipe
-	Control *Control
-	workW   sync.WaitGroup
+	socket          *zmq.Socket
+	wake            *wakePipe
+	Control         *Control
+	workW           sync.WaitGroup
+	requireSecureMu sync.Mutex
 }
 
 var _ Interface = (*SyncReplier)(nil)
@@ -149,6 +150,9 @@ func (c *SyncReplier) onControlRequireWhitelist(req message.RequestInterface) me
 }
 
 func (c *SyncReplier) onControlRequireSecure(req message.RequestInterface) message.ReplyInterface {
+	c.requireSecureMu.Lock()
+	defer c.requireSecureMu.Unlock()
+
 	if !c.IsSecure() {
 		_, secret, err := message.GenerateCurveKey()
 		if err != nil {
@@ -198,7 +202,7 @@ func (c *SyncReplier) onControlStart(req message.RequestInterface) message.Reply
 
 func (c *SyncReplier) restartWork() error {
 	if err := c.bindExternal(); err != nil {
-		return err
+		return fmt.Errorf("restartWork: bindExternal: %w", err)
 	}
 	c.workW.Add(1)
 	go c.run()
@@ -219,7 +223,7 @@ func (c *SyncReplier) bindExternal() error {
 	}
 
 	externalUrl := c.Endpoint().HandlerUrl()
-	if err := socket.Bind(externalUrl); err != nil {
+	if err := bindRetryAddrInUse(socket, externalUrl); err != nil {
 		_ = socket.Close()
 		return fmt.Errorf("external.Bind('%s'): %w", externalUrl, err)
 	}
@@ -282,6 +286,10 @@ func (c *SyncReplier) run() {
 
 func (c *SyncReplier) stopWork() {
 	if !c.Control.Running() {
+		if c.socket != nil {
+			takeAndCloseBoundSocket(&c.socket, c.Endpoint().HandlerUrl())
+			c.wake = nil
+		}
 		return
 	}
 	c.Control.SetSocketNil()
