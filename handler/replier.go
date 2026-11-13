@@ -143,9 +143,6 @@ func (c *Replier) onControlRequireWhitelist(req message.RequestInterface) messag
 
 	secret, err := req.RouteParameters().StringValue("secret")
 	if err == nil && secret != "" {
-		if c.IsWhitelistExist(cmd, true) {
-			return req.Ok(datatype.New().Set("whitelisted", true))
-		}
 		if err := c.Whitelist(cmd, secret); err != nil {
 			return req.Fail(fmt.Sprintf(`Whitelist("%s"): %v`, cmd, err))
 		}
