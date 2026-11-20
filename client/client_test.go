@@ -167,8 +167,8 @@ func (test *TestClientSuite) Test_11_Parameters() {
 
 	test.socket.Timeout(timeout).Attempt(attempt)
 
-	require().EqualValues(minTimeout, test.socket.timeout)
-	require().EqualValues(attempt, test.socket.attempt)
+	require().EqualValues(minTimeout, test.socket.GetTimeout())
+	require().EqualValues(attempt, test.socket.GetAttempt())
 }
 
 func (test *TestClientSuite) Test_12_SendByTimeout() {
@@ -270,6 +270,43 @@ func (test *TestClientSuite) Test_16_DealerSend() {
 	err := test.socket.Send(req)
 	require().NoError(err)
 	<-done
+}
+
+func (test *TestClientSuite) Test_16b_DealerRequestTimeoutAfterReply() {
+	require := test.Require
+
+	var err error
+	test.backend, err = zmq.NewSocket(zmq.ROUTER)
+	require().NoError(err)
+	require().NoError(test.backend.Bind(test.socket.endpoint.ClientUrl()))
+
+	backend := test.backend
+	go func() {
+		for i := 0; i < 2; i++ {
+			msg, err := backend.RecvMessage(0)
+			if err != nil {
+				return
+			}
+			if i == 1 {
+				return
+			}
+			conId, _, _ := message.EnvelopeToMessage(msg)
+			reply := (&message.Reply{Status: message.OK, Parameters: datatype.New()}).String()
+			_, _ = backend.SendMessage(message.MessageToEnvelope(conId, reply))
+		}
+	}()
+	time.Sleep(time.Millisecond * 100)
+
+	test.socket.Timeout(300 * time.Millisecond).Attempt(minAttempt)
+	req := &message.Request{Command: "hello", Parameters: datatype.New()}
+
+	_, err = test.socket.Request(req)
+	require().NoError(err)
+
+	start := time.Now()
+	_, err = test.socket.Request(req)
+	require().ErrorIs(err, message.ErrReqTimeout)
+	require().Less(time.Since(start), 2*time.Second)
 }
 
 func (test *TestClientSuite) Test_17_RequestToRep() {

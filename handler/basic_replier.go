@@ -17,10 +17,11 @@ import (
 type BasicReplier struct {
 	*Handler
 	*Security
-	socket  *zmq.Socket
-	wake    *wakePipe
-	Control *Control
-	workW   sync.WaitGroup
+	socket   *zmq.Socket
+	wake     *wakePipe
+	Control  *Control
+	workW    sync.WaitGroup
+	handlerW sync.WaitGroup
 }
 
 var _ Interface = (*BasicReplier)(nil)
@@ -209,6 +210,10 @@ func (c *BasicReplier) restartWork() error {
 }
 
 func (c *BasicReplier) bindExternal() error {
+	// Clients of a replier are DEALERs. ROUTER keeps each client's identity frame
+	// and sends the reply back to that client. REP cannot read a second request
+	// until the first reply is sent. A DEALER bound here would round-robin
+	// replies across every connected client.
 	socket, err := zmq.NewSocket(zmq.ROUTER)
 	if err != nil {
 		return fmt.Errorf("zmq.NewSocket('%s'): %w", c.Type(), err)
@@ -279,6 +284,9 @@ func (c *BasicReplier) run() {
 		}
 	}
 
+	c.handlerW.Wait()
+	c.flushReplies(socket, replies)
+
 	_ = poller.RemoveBySocket(socket)
 	c.cleanup()
 }
@@ -335,10 +343,23 @@ func (c *BasicReplier) handleRequest(socket *zmq.Socket, replies chan<- pendingR
 		return nil
 	}
 
-	reply := handleFunc(req)
-	replies <- pendingReply{reply: reply, cmd: cmd, matchedSecret: matchedSecret}
+	// Run the route off the socket goroutine. A route can call this handler again,
+	// and that request has to be read before this reply is sent.
+	c.handlerW.Add(1)
+	go func(cmd, matchedSecret string) {
+		defer c.handlerW.Done()
+		reply := handleFunc(req)
+		c.enqueueReply(replies, pendingReply{reply: reply, cmd: cmd, matchedSecret: matchedSecret})
+	}(cmd, matchedSecret)
 
 	return nil
+}
+
+func (c *BasicReplier) enqueueReply(replies chan<- pendingReply, pending pendingReply) {
+	replies <- pending
+	if wake := c.wake; wake != nil {
+		wake.signal()
+	}
 }
 
 func (c *BasicReplier) sendReply(socket *zmq.Socket, reply message.ReplyInterface, cmd, matchedSecret string) error {

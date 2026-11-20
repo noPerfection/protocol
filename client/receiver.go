@@ -76,14 +76,7 @@ func (r *receiver) pollOnceWithTimeout(pollTimeout time.Duration) {
 		return
 	}
 
-	ready := false
-	for _, s := range sockets {
-		if s.Socket == r.socket.zmqSocket {
-			ready = true
-			break
-		}
-	}
-	if !ready {
+	if !r.socket.polledFor(sockets, zmq.POLLIN) {
 		r.markIdle()
 		return
 	}

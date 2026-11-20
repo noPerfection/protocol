@@ -160,7 +160,19 @@ func (socket *Socket) updateToPollIn() {
 }
 
 func (socket *Socket) pollOut() {
-	_ = socket.poller.Add(socket.zmqSocket, zmq.POLLOUT|zmq.POLLIN)
+	if _, err := socket.poller.UpdateBySocket(socket.zmqSocket, zmq.POLLOUT|zmq.POLLIN); err != nil {
+		_ = socket.poller.Add(socket.zmqSocket, zmq.POLLOUT|zmq.POLLIN)
+	}
+}
+
+// polledFor reports whether the poll result has the given events on the client socket.
+func (socket *Socket) polledFor(sockets []zmq.Polled, events zmq.State) bool {
+	for _, s := range sockets {
+		if s.Socket == socket.zmqSocket && s.Events&events != 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // Close the zmqSocket free the port and resources.
@@ -218,6 +230,13 @@ func (socket *Socket) Timeout(timeout time.Duration) *Socket {
 	return socket
 }
 
+// GetTimeout returns the timeout currently set on the socket.
+func (socket *Socket) GetTimeout() time.Duration {
+	socket.mu.Lock()
+	defer socket.mu.Unlock()
+	return socket.timeout
+}
+
 // Attempt sets how many timeout windows are tried before giving up.
 // Zero means retry indefinitely.
 func (socket *Socket) Attempt(attempt uint8) *Socket {
@@ -226,6 +245,13 @@ func (socket *Socket) Attempt(attempt uint8) *Socket {
 
 	socket.attempt = attempt
 	return socket
+}
+
+// GetAttempt returns the attempt count currently set on the socket.
+func (socket *Socket) GetAttempt() uint8 {
+	socket.mu.Lock()
+	defer socket.mu.Unlock()
+	return socket.attempt
 }
 
 func (socket *Socket) options() (time.Duration, uint8) {
@@ -275,8 +301,13 @@ func (socket *Socket) attemptRequesting(envelope []string) ([]string, error) {
 		// Inner poll loop: keep waiting on the same socket until a reply arrives,
 		// the timeout expires, or an auth error is detected. Non-error monitor
 		// events (e.g. EVENT_CONNECTED) do not consume an attempt or reconnect.
+		deadline := time.Now().Add(timeoutDuration)
 		for {
-			sockets, err := socket.poller.Poll(timeoutDuration)
+			remaining := time.Until(deadline)
+			if remaining <= 0 {
+				break
+			}
+			sockets, err := socket.poller.Poll(remaining)
 			if err != nil {
 				return nil, fmt.Errorf("poll error: %w", err)
 			}
@@ -299,15 +330,12 @@ func (socket *Socket) attemptRequesting(envelope []string) ([]string, error) {
 					}
 				}
 			}
-
-			for _, s := range sockets {
-				if s.Socket == socket.zmqSocket {
-					r, err := socket.zmqSocket.RecvMessage(0)
-					if err != nil {
-						return nil, fmt.Errorf("zmqSocket.RecvMessage: %w", err)
-					}
-					return r, nil
+			if socket.polledFor(sockets, zmq.POLLIN) {
+				r, err := socket.zmqSocket.RecvMessage(0)
+				if err != nil {
+					return nil, fmt.Errorf("zmqSocket.RecvMessage: %w", err)
 				}
+				return r, nil
 			}
 			// Monitor fired (non-error) but no reply yet — keep polling the same socket.
 		}
@@ -393,13 +421,11 @@ func (socket *Socket) send(envelope []string) (bool, error) {
 		}
 	}
 
-	for _, s := range sockets {
-		if s.Socket == socket.zmqSocket {
-			if _, err := socket.zmqSocket.SendMessage(envelope); err != nil {
-				return false, fmt.Errorf("zmqSocket.SendMessage: %w", err)
-			}
-			return false, nil
+	if socket.polledFor(sockets, zmq.POLLOUT) {
+		if _, err := socket.zmqSocket.SendMessage(envelope); err != nil {
+			return false, fmt.Errorf("zmqSocket.SendMessage: %w", err)
 		}
+		return false, nil
 	}
 
 	return true, nil
@@ -422,7 +448,7 @@ func (socket *Socket) omitReplyIfPresent() {
 	}
 
 	sockets, err := socket.poller.Poll(drain)
-	if err != nil || len(sockets) == 0 {
+	if err != nil || !socket.polledFor(sockets, zmq.POLLIN) {
 		return
 	}
 

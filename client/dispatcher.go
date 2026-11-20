@@ -49,8 +49,21 @@ func (d *dispatcher) stop() {
 	d.wg.Wait()
 }
 
+// failQueued answers every transmit still waiting in the queue with a closed-socket error.
+// A caller blocked in request or send would otherwise wait forever once the loop has stopped.
+func (d *dispatcher) failQueued() {
+	for {
+		msg := d.popTransmit()
+		if msg == nil {
+			return
+		}
+		msg.delayedErr <- fmt.Errorf("client socket closed")
+	}
+}
+
 func (d *dispatcher) runLoop() {
 	defer d.wg.Done()
+	defer d.failQueued()
 
 	receiverTick := time.NewTicker(receiverPollInterval)
 	defer receiverTick.Stop()
