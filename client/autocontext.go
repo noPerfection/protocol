@@ -1,4 +1,4 @@
-// Package autocontext is the client-side half of the noPerfection AutoContext (npac).
+// Package autocontext is the client-side half of the Pilki AutoContext (npac).
 // It looks up CURVE public keys and HMAC secrets from the in-process npac handler
 // so that the client can recover from ErrNoCurveKey and access-denied replies automatically.
 package client
@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/noPerfection/datatype"
-	"github.com/noPerfection/protocol/message"
+	"github.com/ara-foundation/datatype"
+	"github.com/ara-foundation/protocol/message"
 )
 
 const (

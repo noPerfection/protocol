@@ -2,8 +2,6 @@
 
 `Protocol/message` is used by `protocol/client` and `protocol/handler` to commincate over zmq library. It defines the message data types, and how to serialize the zmq bytes into messages understood by handlers and clients.
 
-> License? **Public Domain**
-
 Due to client/handler nature, there are two types of messages. The **Request** is a message from client to handler.
 And **Reply** as a reverse from handler to client.
 
@@ -28,9 +26,9 @@ The module has three layers:
 2. Packer
 3. Message types
 
-. Its defined by the protocol and noPerfection follows it. The utility functions that  passed to and from sockets. A packer deserializes those envelope parts into a `RequestInterface` or `ReplyInterface`, and serializes message interfaces back into envelope parts.
+. Its defined by the protocol and Pilki follows it. The utility functions that  passed to and from sockets. A packer deserializes those envelope parts into a `RequestInterface` or `ReplyInterface`, and serializes message interfaces back into envelope parts.
 
-noPerfection wires in `MessagePacker` with `Request` / `Reply`. `RawPacker` with `RawRequest` / `RawReply` is the reference extension: same `Packer` interface, different message types and envelope rules.
+Pilki wires in `MessagePacker` with `Request` / `Reply`. `RawPacker` with `RawRequest` / `RawReply` is the reference extension: same `Packer` interface, different message types and envelope rules.
 
 ## ZeroMQ Envelopes
 

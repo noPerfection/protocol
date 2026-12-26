@@ -1,4 +1,4 @@
-// Package npac implements the noPerfection AutoContext (npac) handler.
+// Package npac implements the Pilki AutoContext (npac) handler.
 // It is a singleton in-process REP socket that acts as a handler registry:
 // handlers register their mushroom URL, npac secret, and control endpoint
 // so that clients can discover them by mushroom URL.
@@ -11,9 +11,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/ahmetson/mushroom"
-	"github.com/noPerfection/datatype"
-	"github.com/noPerfection/protocol/message"
+	"github.com/ara-foundation/mushroom"
+	"github.com/ara-foundation/datatype"
+	"github.com/ara-foundation/protocol/message"
 	zmq "github.com/pebbe/zmq4"
 )
 

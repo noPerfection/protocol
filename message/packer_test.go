@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/noPerfection/datatype"
+	"github.com/ara-foundation/datatype"
 	zmq "github.com/pebbe/zmq4"
 	"github.com/stretchr/testify/require"
 )

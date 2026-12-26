@@ -3,7 +3,7 @@ package client
 import (
 	"fmt"
 
-	"github.com/noPerfection/protocol/message"
+	"github.com/ara-foundation/protocol/message"
 )
 
 // Whitelist registers a shared secret for a command on the target handler.

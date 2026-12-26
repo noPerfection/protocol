@@ -1,8 +1,8 @@
 package handler
 
 import (
-	"github.com/noPerfection/log"
-	"github.com/noPerfection/protocol/message"
+	"github.com/ara-foundation/log"
+	"github.com/ara-foundation/protocol/message"
 )
 
 // HandlerType defines the available kind of handlers.
@@ -75,9 +75,9 @@ type Interface interface {
 	SetLogger(*log.Logger) error
 
 	// SetMushroomURL registers the handler URL.
-	// Prefer to follow the convention of the noPerfection/topology config for the service config URL plus handler category:
+	// Prefer to follow the convention of the Pilki/topology config for the service config URL plus handler category:
 	//
-	//	pkg:golang/github.com/noPerfection/service#cmd/service?var=services[name:main]&category=main
+	//	pkg:golang/github.com/ara-foundation/pilki#cmd/pilki?var=services[name:main]&category=main
 	//
 	// By following the topology convention, the handler can be resolved by the topology.
 	SetMushroomURL(mushroomURL string)

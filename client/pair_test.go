@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/noPerfection/datatype"
-	"github.com/noPerfection/protocol/message"
+	"github.com/ara-foundation/datatype"
+	"github.com/ara-foundation/protocol/message"
 	zmq "github.com/pebbe/zmq4"
 )
 

@@ -3,7 +3,7 @@ package message
 import (
 	"fmt"
 
-	"github.com/noPerfection/datatype"
+	"github.com/ara-foundation/datatype"
 )
 
 type Packer interface {

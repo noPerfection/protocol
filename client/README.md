@@ -1,8 +1,6 @@
 # protocol/client
 
-Thread-safe ZeroMQ client sockets to connect to noPerfection [handlers](https://github.com/noPerfection/protocol/tree/main/handler). Handler is the ZeroMQ server sockets.
-
-> License? **Public Domain**
+Thread-safe ZeroMQ client sockets to connect to Pilki [handlers](https://github.com/ara-foundation/protocol/tree/main/handler). Handler is the ZeroMQ server sockets.
 
 ## Requirements
 
@@ -12,18 +10,18 @@ Thread-safe ZeroMQ client sockets to connect to noPerfection [handlers](https://
 ## Installation
 
 ```sh
-go get github.com/noPerfection/protocol/client
+go get github.com/ara-foundation/protocol/client
 ```
 
 ## Short Tutorial
 
-This tutorial assumes you have familiriaty with the `noPerfection` framework and its terminology.
+This tutorial assumes you have familiriaty with the `Pilki` framework and its terminology.
 Such as client and handler.
 
 Connect to a `SyncReplier` handler with `client/sync_replier`:
 
 ```go
-import "github.com/noPerfection/protocol/client/sync_replier"
+import "github.com/ara-foundation/protocol/client/sync_replier"
 
 reqSync, err := sync_replier.NewClient("localhost", 3000)
 if err != nil {
@@ -38,7 +36,7 @@ reply, err := reqSync.Request(request)
 
 Clients are divided per package by handler name. Depending on the handler type, a client exposes only the supported interfaces: `SendInterface` for fire-and-forget messages, `RequestInterface` for request-reply messages, and `ReceiveInterface` for receiving handler replies.
 
-Handler types are defined in the README for [github.com/noPerfection/protocol/handler](https://github.com/noPerfection/protocol/tree/main/handler).
+Handler types are defined in the README for [github.com/ara-foundation/protocol/handler](https://github.com/ara-foundation/protocol/tree/main/handler).
 
 
 | Handler's Client      | Client's ZMQ socket | Send Interface | Request Interface | Receive Interface |
@@ -52,15 +50,15 @@ Handler types are defined in the README for [github.com/noPerfection/protocol/ha
 
 ## Client Cycle
 
-First instantiate a new client with `client/<handler_name>.NewClient(id, port)`. The `id` and `port` values are based on [protocol/message](https://github.com/noPerfection/protocol/tree/main/message) endpoint rules. Socket endpoint setup is described in the README for [github.com/noPerfection/protocol/message](https://github.com/noPerfection/protocol/tree/main/message).
+First instantiate a new client with `client/<handler_name>.NewClient(id, port)`. The `id` and `port` values are based on [protocol/message](https://github.com/ara-foundation/protocol/tree/main/message) endpoint rules. Socket endpoint setup is described in the README for [github.com/ara-foundation/protocol/message](https://github.com/ara-foundation/protocol/tree/main/message).
 
 ```go
 import (
-	"github.com/noPerfection/protocol/client/pair"
-	"github.com/noPerfection/protocol/client/publisher"
-	"github.com/noPerfection/protocol/client/replier"
-	"github.com/noPerfection/protocol/client/sync_replier"
-	"github.com/noPerfection/protocol/client/worker"
+	"github.com/ara-foundation/protocol/client/pair"
+	"github.com/ara-foundation/protocol/client/publisher"
+	"github.com/ara-foundation/protocol/client/replier"
+	"github.com/ara-foundation/protocol/client/sync_replier"
+	"github.com/ara-foundation/protocol/client/worker"
 )
 
 id := "localhost"
@@ -112,7 +110,7 @@ for reply := range subscriber.Receive() {
 When the target handler whitelists a command, configure the same secret on the client before `Send` or `Request`:
 
 ```go
-import "github.com/noPerfection/protocol/client"
+import "github.com/ara-foundation/protocol/client"
 
 reqSync, _ := sync_replier.NewClient("billing", 0)
 reqSync.Whitelist("charge", "billing-secret")
@@ -139,7 +137,7 @@ See [protocol/test/hmac_test.go](../test/hmac_test.go) for client/handler integr
 When the target handler is secured with CURVE (see [protocol/handler](../handler)), configure the client with the handler's Z85 CURVE server public key using `Secure`. An empty key keeps the client non-secure:
 
 ```go
-import "github.com/noPerfection/protocol/message"
+import "github.com/ara-foundation/protocol/message"
 
 serverPublic, serverSecret, _ := message.GenerateCurveKey()
 

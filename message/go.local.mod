@@ -1,9 +1,9 @@
-module github.com/noPerfection/protocol/message
+module github.com/ara-foundation/protocol/message
 
 go 1.19
 
 require (
-	github.com/noPerfection/datatype v0.0.0
+	github.com/ara-foundation/datatype v0.0.0
 	github.com/pebbe/zmq4 v1.2.10
 	github.com/stretchr/testify v1.8.4
 )
@@ -15,4 +15,4 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
-replace github.com/noPerfection/datatype => ../../datatype
+replace github.com/ara-foundation/datatype => ../../datatype

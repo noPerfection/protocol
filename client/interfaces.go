@@ -1,6 +1,6 @@
 package client
 
-import "github.com/noPerfection/protocol/message"
+import "github.com/ara-foundation/protocol/message"
 
 // SendInterface is a one-way transmit to a handler.
 type SendInterface interface {

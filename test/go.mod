@@ -1,17 +1,18 @@
-module github.com/noPerfection/protocol/test
+module github.com/ara-foundation/protocol/test
 
-go 1.22
+go 1.25.0
 
 require (
-	github.com/noPerfection/datatype v0.1.0
-	github.com/noPerfection/protocol/client v0.0.0
-	github.com/noPerfection/protocol/handler v0.0.0
-	github.com/noPerfection/protocol/message v0.0.0
-	github.com/stretchr/testify v1.8.4
+	github.com/ara-foundation/datatype v0.1.0
+	github.com/ara-foundation/protocol/client v0.0.0
+	github.com/ara-foundation/protocol/handler v0.0.0
+	github.com/ara-foundation/protocol/message v0.0.0
+	github.com/stretchr/testify v1.11.1
 )
 
 require (
-	github.com/ahmetson/mushroom v1.0.0 // indirect
+	github.com/ara-foundation/log v0.1.0 // indirect
+	github.com/ara-foundation/mushroom v1.0.0 // indirect
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/charmbracelet/lipgloss v0.8.0 // indirect
 	github.com/charmbracelet/log v0.2.4 // indirect
@@ -25,17 +26,19 @@ require (
 	github.com/muesli/kmeans v0.3.1 // indirect
 	github.com/muesli/reflow v0.3.0 // indirect
 	github.com/muesli/termenv v0.15.2 // indirect
-	github.com/noPerfection/log v0.1.0 // indirect
 	github.com/pebbe/zmq4 v1.2.10 // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
 	github.com/rivo/uniseg v0.4.4 // indirect
 	github.com/xrash/smetrics v0.0.0-20201216005158-039620a65673 // indirect
-	golang.org/x/sys v0.12.0 // indirect
+	golang.org/x/sys v0.46.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
 replace (
-	github.com/noPerfection/protocol/client => ../client
-	github.com/noPerfection/protocol/handler => ../handler
-	github.com/noPerfection/protocol/message => ../message
+	github.com/ara-foundation/datatype => ../../datatype
+	github.com/ara-foundation/log => ../../log
+	github.com/ara-foundation/mushroom => ../../mushroom
+	github.com/ara-foundation/protocol/client => ../client
+	github.com/ara-foundation/protocol/handler => ../handler
+	github.com/ara-foundation/protocol/message => ../message
 )

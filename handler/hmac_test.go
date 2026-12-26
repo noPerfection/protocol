@@ -3,8 +3,8 @@ package handler
 import (
 	"testing"
 
-	"github.com/noPerfection/datatype"
-	"github.com/noPerfection/protocol/message"
+	"github.com/ara-foundation/datatype"
+	"github.com/ara-foundation/protocol/message"
 	"github.com/stretchr/testify/require"
 )
 

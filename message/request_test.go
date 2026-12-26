@@ -3,7 +3,7 @@ package message
 import (
 	"testing"
 
-	"github.com/noPerfection/datatype"
+	"github.com/ara-foundation/datatype"
 	"github.com/stretchr/testify/suite"
 )
 

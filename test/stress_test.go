@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/noPerfection/datatype"
-	"github.com/noPerfection/protocol/client"
-	"github.com/noPerfection/protocol/handler"
-	"github.com/noPerfection/protocol/message"
+	"github.com/ara-foundation/datatype"
+	"github.com/ara-foundation/protocol/client"
+	"github.com/ara-foundation/protocol/handler"
+	"github.com/ara-foundation/protocol/message"
 	"github.com/stretchr/testify/require"
 )
 

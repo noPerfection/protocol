@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/noPerfection/datatype"
+	"github.com/ara-foundation/datatype"
 )
 
 // Raw is the wrapper around zeromq message envelope.

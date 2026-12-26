@@ -2,8 +2,6 @@
 
 Thread safe ZeroMQ sockets that handls requests. Handlers expose a command-based API: a client sends a command name plus parameters, and the handler dispatches to the matching route.
 
-> License? **Public Domain**
-
 ## Requirements
 
 - Go 1.19+
@@ -12,7 +10,7 @@ Thread safe ZeroMQ sockets that handls requests. Handlers expose a command-based
 ## Installation
 
 ```bash
-go get github.com/noPerfection/protocol/handler@latest
+go get github.com/ara-foundation/protocol/handler@latest
 ```
 
 ## Handler Types
@@ -39,9 +37,9 @@ package main
 import (
 	"log"
 
-	"github.com/noPerfection/datatype"
-	"github.com/noPerfection/protocol/handler/sync_replier"
-	"github.com/noPerfection/protocol/message"
+	"github.com/ara-foundation/datatype"
+	"github.com/ara-foundation/protocol/handler/sync_replier"
+	"github.com/ara-foundation/protocol/message"
 )
 
 func main() {
@@ -69,7 +67,7 @@ func main() {
 Handlers run without a logger. To enable logs, create one and pass it with `SetLogger` before or after `SetEndpoint`:
 
 ```go
-import loglib "github.com/noPerfection/log"
+import loglib "github.com/ara-foundation/log"
 
 logger, err := loglib.New("my_service", true)
 if err != nil {
@@ -84,7 +82,7 @@ When no logger is configured, internal log messages are omitted.
 
 ### Message Packers
 
-Handlers use a default `message.MessagePacker` to serialize requests and replies. Use `Packer()` to inspect the current packer and `SetPacker(...)` to install a custom implementation; see [github.com/noPerfection/protocol/message](https://github.com/noPerfection/protocol/tree/main/message) for the `message.Packer` interface and examples.
+Handlers use a default `message.MessagePacker` to serialize requests and replies. Use `Packer()` to inspect the current packer and `SetPacker(...)` to install a custom implementation; see [github.com/ara-foundation/protocol/message](https://github.com/ara-foundation/protocol/tree/main/message) for the `message.Packer` interface and examples.
 
 ## Handler Lifecycle
 
@@ -103,7 +101,7 @@ myHandler.SetEndpoint(myEndpoint) -> myHandler.SetLogger(...) -> myHandler.Route
 
 `SetEndpoint` attaches that endpoint to the handler. This should happen before `Start`, because the handler needs the endpoint before it can bind sockets.
 
-`SetLogger` is optional. Pass a logger from [noPerfection/log](https://github.com/noPerfection/log) when you want internal logs; if you skip it, the handler simply omits log messages.
+`SetLogger` is optional. Pass a logger from [Pilki/log](https://github.com/ara-foundation/log) when you want internal logs; if you skip it, the handler simply omits log messages.
 
 `Route` registers command handlers. A route maps a command string of your choice to a `handler.HandleFunc`, which receives a request and returns a reply. `Publisher` is the exception: it broadcasts data and does not dispatch client commands through routes.
 
@@ -113,7 +111,7 @@ myHandler.SetEndpoint(myEndpoint) -> myHandler.SetLogger(...) -> myHandler.Route
 
 Each handler exposes its controller through the exported `Control` field. The controller is itself a handler and exposes routes such as `status`, `config`, `start`, and `stop`.
 
-All controls use the special category `control` (`control.ControlCategory`). This lets the [noPerfection/service](https://github.com/noPerfection/service) module find another service's control handler and manage its handlers through it. In normal handler code, you do not have to use the control handler directly.
+All controls use the special category `control` (`control.ControlCategory`). This lets the [ara-foundation/pilki](https://github.com/ara-foundation/pilki) module find another service's control handler and manage its handlers through it. In normal handler code, you do not have to use the control handler directly.
 
 `SetEndpoint` also configures the handler `Control` socket through `control.NewInternalControlEndpoint`. Common manager routes are `status`, `config`, `start`, and `stop`.
 
@@ -165,7 +163,7 @@ Use the matching [protocol/client](../client) `Whitelist` on the client when cal
 Handlers can optionally encrypt their transport with ZeroMQ CURVE using `Secure`. An empty key keeps the handler non-secure:
 
 ```go
-import "github.com/noPerfection/protocol/message"
+import "github.com/ara-foundation/protocol/message"
 
 _, serverSecret, _ := message.GenerateCurveKey()
 
@@ -249,7 +247,3 @@ Example benchmark results with `REPLIER_HANDLE_TIME=1`:
 
 
 Large client counts may require a higher file descriptor limit, for example `ulimit -n 200000`.
-
-## License
-
-See [LICENSE](LICENSE).

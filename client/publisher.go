@@ -4,7 +4,7 @@ package client
 import (
 	"time"
 
-	"github.com/noPerfection/protocol/message"
+	"github.com/ara-foundation/protocol/message"
 )
 
 var (

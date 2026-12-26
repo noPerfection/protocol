@@ -9,7 +9,7 @@ import (
 	zmq "github.com/pebbe/zmq4"
 )
 
-const signingKeyDomain = "noPerfection/manager-handshake/v1"
+const signingKeyDomain = "pilki/manager-handshake/v1"
 
 func curvePublicBytes(curvePublicKey string) ([]byte, error) {
 	raw := zmq.Z85decode(curvePublicKey)

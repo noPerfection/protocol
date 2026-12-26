@@ -3,7 +3,7 @@ package message
 import (
 	"fmt"
 
-	"github.com/noPerfection/datatype"
+	"github.com/ara-foundation/datatype"
 )
 
 type ReplyInterface interface {
@@ -27,7 +27,7 @@ const (
 	FAIL ReplyStatus = "fail"
 )
 
-// Reply is returned by a noPerfection service. Anyone who sends a request to the service gets this message.
+// Reply is returned by a Pilki service. Anyone who sends a request to the service gets this message.
 type Reply struct {
 	Status     ReplyStatus       `json:"status"`     // message.OK or message.FAIL
 	Message    string            `json:"message"`    // If Status is fail, then the field will contain an error message.

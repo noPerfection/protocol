@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/noPerfection/datatype"
+	"github.com/ara-foundation/datatype"
 )
 
 const receiverPollInterval = 50 * time.Millisecond

@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/noPerfection/datatype"
-	protocolClient "github.com/noPerfection/protocol/client"
-	"github.com/noPerfection/protocol/message"
+	"github.com/ara-foundation/datatype"
+	protocolClient "github.com/ara-foundation/protocol/client"
+	"github.com/ara-foundation/protocol/message"
 	"github.com/stretchr/testify/require"
 )
 

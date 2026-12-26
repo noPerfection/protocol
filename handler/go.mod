@@ -1,28 +1,26 @@
-module github.com/noPerfection/protocol/handler
+module github.com/ara-foundation/protocol/handler
 
 go 1.25.0
 
 require (
-	github.com/noPerfection/datatype v0.1.0
-	github.com/noPerfection/log v0.1.0
-	github.com/noPerfection/protocol/client v0.0.0
-	github.com/noPerfection/protocol/message v0.0.0
+	github.com/ara-foundation/datatype v0.1.0
+	github.com/ara-foundation/log v0.1.0
+	github.com/ara-foundation/protocol/client v0.0.0
+	github.com/ara-foundation/protocol/message v0.0.0
 	github.com/pebbe/zmq4 v1.2.10
 	github.com/stretchr/testify v1.11.1
 )
 
-require (
-	github.com/kr/text v0.2.0 // indirect
-	github.com/rogpeppe/go-internal v1.9.0 // indirect
-)
-
 replace (
-	github.com/noPerfection/protocol/client => ../client
-	github.com/noPerfection/protocol/message => ../message
+	github.com/ara-foundation/datatype => ../../datatype
+	github.com/ara-foundation/log => ../../log
+	github.com/ara-foundation/mushroom => ../../mushroom
+	github.com/ara-foundation/protocol/client => ../client
+	github.com/ara-foundation/protocol/message => ../message
 )
 
 require (
-	github.com/ahmetson/mushroom v1.0.0
+	github.com/ara-foundation/mushroom v1.0.0
 	github.com/aymanbagabas/go-osc52/v2 v2.0.1 // indirect
 	github.com/charmbracelet/lipgloss v0.8.0 // indirect
 	github.com/charmbracelet/log v0.2.4 // indirect

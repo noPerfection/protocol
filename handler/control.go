@@ -8,10 +8,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/noPerfection/datatype"
-	"github.com/noPerfection/log"
-	"github.com/noPerfection/protocol/client"
-	"github.com/noPerfection/protocol/message"
+	"github.com/ara-foundation/datatype"
+	"github.com/ara-foundation/log"
+	"github.com/ara-foundation/protocol/client"
+	"github.com/ara-foundation/protocol/message"
 	zmq "github.com/pebbe/zmq4"
 )
 

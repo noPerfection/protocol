@@ -3,8 +3,8 @@ package handler
 import (
 	"fmt"
 
-	"github.com/noPerfection/log"
-	"github.com/noPerfection/protocol/message"
+	"github.com/ara-foundation/log"
+	"github.com/ara-foundation/protocol/message"
 	zmq "github.com/pebbe/zmq4"
 )
 

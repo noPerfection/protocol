@@ -6,3 +6,9 @@ use (
 	./message
 	./test
 )
+
+replace (
+	github.com/ara-foundation/datatype => ../datatype
+	github.com/ara-foundation/log => ../log
+	github.com/ara-foundation/mushroom => ../mushroom
+)

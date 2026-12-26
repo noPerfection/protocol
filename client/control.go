@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/noPerfection/datatype"
-	"github.com/noPerfection/protocol/message"
+	"github.com/ara-foundation/datatype"
+	"github.com/ara-foundation/protocol/message"
 )
 
 // Control talks to a handler control endpoint over a SyncReplier client.

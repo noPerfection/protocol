@@ -1,6 +1,6 @@
 package message
 
-import "github.com/noPerfection/datatype"
+import "github.com/ara-foundation/datatype"
 
 // RequestInterface generic requests
 type RequestInterface interface {

@@ -1,10 +1,8 @@
-# NoPerfection framework's protocol
+# Pilki framework's protocol
 
-`protocol` is the communication layer between noPerfection services. NoPerfection services communicate using [ZeroMQ](https://zeromq.org/) sockets, so treat this repo as the zeromq services on steroids.
+`protocol` is the communication layer between Pilki services. Pilki services communicate using [ZeroMQ](https://zeromq.org/) sockets, so treat this repo as the zeromq services on steroids.
 
-NoPerfection adds to them a security, circuit break, and other additional utilities for a production grade.
-
-> License? **Public Domain**
+Pilki adds to them a security, circuit break, and other additional utilities for a production grade.
 
 It is split into three Go modules:
 
@@ -31,7 +29,7 @@ Additionally it has the [test](./test/README.md) that tests the protocol workflo
 ## Endpoints
 
 Socket addresses (ip address or domain names etc) are called endpoints. Endpoints consists of two properties: `id` and `port`.
-The network protocol are identified dynamically. NoPerfection supports three types of network protocols: tcp, ipc and inproc:
+The network protocol are identified dynamically. Pilki supports three types of network protocols: tcp, ipc and inproc:
 
 ### Network protocol identification rules
 
@@ -69,17 +67,19 @@ Source code of the endpoints are in the `protocol/message/endpoint.go`.
 
 # Security
 
-> **If you use the noPerfection/service you won't have to worry about security, its done automatically. You don't have to remember where to whitelist, where to secure as services will do it themselves**
+> **If you use Pilki, you won't have to worry about security, its done automatically. You don't have to remember where to whitelist, where to secure as services will do it themselves**
 
-For authentication and encryption noPerfection uses zeromq protocol. Its based on curve public/secret keys. In short it uses *zap* protocol.
+Consider the following only if you decide to use this package on its own.
 
-Additionally, noPerfection supports access control per route using [HMAC](https://en.wikipedia.org/wiki/HMAC).
+For authentication and encryption Pilki uses zeromq protocol. Its based on curve public/secret keys. In short it uses *zap* protocol.
 
-In noPerfection terminology the authentication/encryption is called *allowance*, the access control is called *whitelisting*.
+Additionally, Pilki supports access control per route using [HMAC](https://en.wikipedia.org/wiki/HMAC).
+
+In Pilki terminology the authentication/encryption is called *allowance*, the access control is called *whitelisting*.
 
 ```go
-import "github.com/noPerfection/protocol/handler"
-import "github.com/noPerfection/protocol/message"
+import "github.com/ara-foundation/protocol/handler"
+import "github.com/ara-foundation/protocol/message"
 
 func main() {
     clientPublic, _, _ := message.GenerateCurveKey()
@@ -104,7 +104,7 @@ If you set the Secure(), then it will encrypt the messages but anyone can access
 Client needs to know the public key of the handler.
 
 ```go
-import "github.com/noPerfection/protocol/client"
+import "github.com/ara-foundation/protocol/client"
 
 func main() {
     c, _ := client.NewSyncReplier()
@@ -135,10 +135,10 @@ c.Request(&fooBarMsg)   // will be skipped from hmac
 
 ## NPAC
 
-If you want to connect to a handler from within another handler, start **npac** (noPerfection AutoContext). It is an in-process registry that tracks handler security context so nested calls can authenticate and sign requests automatically.
+If you want to connect to a handler from within another handler, start **npac** (Pilki AutoContext). It is an in-process registry that tracks handler security context so nested calls can authenticate and sign requests automatically.
 
 ```go
-import "github.com/noPerfection/protocol/handler/npac"
+import "github.com/ara-foundation/protocol/handler/npac"
 
 func main() {
     n := npac.New()
@@ -146,14 +146,14 @@ func main() {
 }
 ```
 
-`**noPerfection/service` starts npac automatically**.
+**`Pilki` starts npac automatically**.
 
 > For advanced users, npac can be thought of as an in-process event bus for the application. You can extend it later if you need broader events — just make sure it is started before any `service.Start()`.
 
 The purpose of the `Secure()`, `Allow()` and `Whitelist()` is to secure the service-to-service calls.
-The noPerfection services does it automatically using the `npac`.
+The Pilki services does it automatically using the `npac`.
 
-For example if you define a database extension (type of noPerfection service) for the main service, then only that main handler will be accessing to the database extension. Even if the extension and main app are multi threaded, and your main app has other code bases and modules or even third party libraries they won't be able to connect to the database. Because database receives sockets only within the main service.
+For example if you define a database extension (type of Pilki service) for the main service, then only that main handler will be accessing to the database extension. Even if the extension and main app are multi threaded, and your main app has other code bases and modules or even third party libraries they won't be able to connect to the database. Because database receives sockets only within the main service.
 
 ### For contributors: How it works
 
